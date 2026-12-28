@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.InstantSource;
+import java.util.Arrays;
 import java.util.Optional;
 
 /**
@@ -22,6 +23,7 @@ public final class BatterySave {
 
   private final Path file;
   private final InstantSource time;
+  private byte[] lastStoredRam;
 
   public BatterySave(final Path file, final InstantSource time) {
     this.file = file;
@@ -50,6 +52,7 @@ public final class BatterySave {
               .formatted(file, content.length, ramSize));
     }
     cartridge.ram().restore(content);
+    lastStoredRam = cartridge.ram().copy();
     if (hasClockBlock) {
       restoreClock(clock.get(), ByteBuffer.wrap(content, ramSize, CLOCK_BLOCK_SIZE));
     }
@@ -69,6 +72,16 @@ public final class BatterySave {
     return registers;
   }
 
+  /**
+   * Writes the cartridge memory unless it still equals the last saved one. Clock cartridges are
+   * always written, because their file also records when the game was last running.
+   */
+  public void storeIfChanged(final Cartridge cartridge) {
+    if (clockOf(cartridge).isPresent() || !Arrays.equals(cartridge.ram().copy(), lastStoredRam)) {
+      store(cartridge);
+    }
+  }
+
   /** Writes the cartridge memory. The previous file survives if anything goes wrong. */
   public void store(final Cartridge cartridge) {
     if (!cartridge.header().hasBattery()) {
@@ -82,6 +95,7 @@ public final class BatterySave {
             .put(ram);
     clock.ifPresent(present -> writeClock(present, content));
     writeFile(content.array());
+    lastStoredRam = ram;
   }
 
   private void writeClock(final RealTimeClock clock, final ByteBuffer content) {
