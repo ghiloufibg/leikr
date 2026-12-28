@@ -24,7 +24,7 @@ class GameBoyTest {
       checksum = checksum - rom[i] - 1;
     }
     rom[0x14D] = (byte) checksum;
-    return new GameBoy(Cartridge.load(rom));
+    return new GameBoy(Cartridge.load(rom), 48_000);
   }
 
   @Test

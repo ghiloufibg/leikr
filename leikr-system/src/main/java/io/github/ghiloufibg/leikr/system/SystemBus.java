@@ -1,5 +1,6 @@
 package io.github.ghiloufibg.leikr.system;
 
+import io.github.ghiloufibg.leikr.apu.Apu;
 import io.github.ghiloufibg.leikr.bus.MemoryBus;
 import io.github.ghiloufibg.leikr.cartridge.Cartridge;
 import io.github.ghiloufibg.leikr.core.CpuBus;
@@ -15,6 +16,7 @@ final class SystemBus implements CpuBus {
   private final MemoryBus memory;
   private final Cartridge cartridge;
   private final Ppu ppu;
+  private final Apu apu;
   private final Timer timer;
   private final ObjectDma dma;
   private final Joypad joypad;
@@ -26,12 +28,14 @@ final class SystemBus implements CpuBus {
       final MemoryBus memory,
       final Cartridge cartridge,
       final Ppu ppu,
+      final Apu apu,
       final Timer timer,
       final ObjectDma dma,
       final Joypad joypad) {
     this.memory = memory;
     this.cartridge = cartridge;
     this.ppu = ppu;
+    this.apu = apu;
     this.timer = timer;
     this.dma = dma;
     this.joypad = joypad;
@@ -48,6 +52,7 @@ final class SystemBus implements CpuBus {
     }
     dma.advanceMachineCycle();
     ppu.advance(Timing.CLOCKS_PER_MACHINE_CYCLE);
+    apu.advanceMachineCycle();
     cartridge.advance(Timing.CLOCKS_PER_MACHINE_CYCLE);
   }
 

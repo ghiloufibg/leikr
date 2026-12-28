@@ -18,7 +18,7 @@ mvn verify -Pfull               # every instruction vector and test ROM
 Tests written for other Game Boy models are left out.
 
 <!-- mooneye:start -->
-86 of 94 tests pass.
+87 of 94 tests pass.
 
 | Test | Result |
 |---|---|
@@ -27,7 +27,7 @@ Tests written for other Game Boy models are left out.
 | `acceptance/bits/reg_f` | pass |
 | `acceptance/bits/unused_hwio-GS` | pass |
 | `acceptance/boot_div-dmgABCmgb` | pass |
-| `acceptance/boot_hwio-dmgABCmgb` | **fail** |
+| `acceptance/boot_hwio-dmgABCmgb` | pass |
 | `acceptance/boot_regs-dmgABC` | pass |
 | `acceptance/call_cc_timing` | pass |
 | `acceptance/call_cc_timing2` | pass |

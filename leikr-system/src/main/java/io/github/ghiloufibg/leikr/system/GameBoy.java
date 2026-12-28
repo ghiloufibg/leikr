@@ -1,5 +1,7 @@
 package io.github.ghiloufibg.leikr.system;
 
+import io.github.ghiloufibg.leikr.apu.Apu;
+import io.github.ghiloufibg.leikr.apu.SampleBuffer;
 import io.github.ghiloufibg.leikr.bus.IoRegisters;
 import io.github.ghiloufibg.leikr.bus.MemoryBus;
 import io.github.ghiloufibg.leikr.cartridge.Cartridge;
@@ -25,22 +27,25 @@ public final class GameBoy {
   private final Joypad joypad = new Joypad(interrupts);
   private final ObjectDma dma = new ObjectDma(ppu);
   private final Timer timer = new Timer(interrupts, this::onDividerBits);
+  private final Apu apu;
   private final MemoryBus memory;
   private final SystemBus bus;
   private final Cpu cpu;
 
-  public GameBoy(final Cartridge cartridge) {
+  public GameBoy(final Cartridge cartridge, final int sampleRate) {
+    apu = new Apu(sampleRate);
     final IoRegisters ioRegisters =
         new IoRegisters()
             .map(Joypad.REGISTER, Joypad.REGISTER, joypad)
             .map(SerialPort.DATA, SerialPort.CONTROL, serial)
             .map(Timer.DIVIDER, Timer.CONTROL, timer)
             .map(Interrupts.REQUEST_REGISTER, Interrupts.REQUEST_REGISTER, interrupts)
+            .map(Apu.FIRST_REGISTER, Apu.LAST_REGISTER, apu)
             .map(Ppu.CONTROL, Ppu.WINDOW_X, ppu)
             .map(ObjectDma.REGISTER, ObjectDma.REGISTER, dma);
     memory = new MemoryBus(cartridge, ppu, ioRegisters, interrupts);
     dma.connect(memory);
-    bus = new SystemBus(memory, cartridge, ppu, timer, dma, joypad);
+    bus = new SystemBus(memory, cartridge, ppu, apu, timer, dma, joypad);
     cpu = new Cpu(bus, interrupts);
     skipBoot(cartridge.header().checksum());
   }
@@ -56,12 +61,16 @@ public final class GameBoy {
     registers.setPc(0x0100);
     timer.skipBoot(DIVIDER_AFTER_BOOT);
     ppu.skipBoot();
+    apu.skipBoot();
     interrupts.request(Interrupts.VBLANK);
   }
 
   private void onDividerBits(final int fallingBits) {
     if ((fallingBits & SerialPort.CLOCK_BIT) != 0) {
       serial.onClock();
+    }
+    if ((fallingBits & Apu.SEQUENCER_CLOCK_BIT) != 0) {
+      apu.clockSequencer();
     }
   }
 
@@ -92,6 +101,10 @@ public final class GameBoy {
 
   public Ppu ppu() {
     return ppu;
+  }
+
+  public SampleBuffer samples() {
+    return apu.samples();
   }
 
   /** Reads memory as the CPU would, without spending time. */
