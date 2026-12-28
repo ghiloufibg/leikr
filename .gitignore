@@ -1,0 +1,10 @@
+target/
+claudedocs/
+leikr-tests/roms/
+*.sav
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

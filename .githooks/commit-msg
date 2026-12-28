@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+message=$(grep -v '^#' "$1" || true)
+
+reject() {
+  echo "commit-msg: $1" >&2
+  exit 1
+}
+
+if grep -qiE 'claude|anthropic|copilot|chatgpt|openai|gemini|codex|\bAI[- ](assistant|generated)' <<<"$message"; then
+  reject "the message must not mention an AI assistant"
+fi
+if ! head -n 1 <<<"$message" | grep -qE '^(feat|fix|chore|refactor|docs|test|perf|build|ci|style|revert)(\([a-z0-9-]+\))?!?: .{1,72}$'; then
+  reject "the subject must follow Conventional Commits, e.g. 'feat(cpu): add rotate instructions'"
+fi
+if [ "$(sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' <<<"$message" | wc -l)" -gt 3 ]; then
+  reject "the message must be at most 3 lines long"
+fi

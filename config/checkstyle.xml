@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+  <module name="TreeWalker">
+    <module name="MatchXpath">
+      <property name="id" value="camelCaseMethods"/>
+      <property name="query" value="//METHOD_DEF[not(./MODIFIERS/ANNOTATION/IDENT[@text='Test'])]/IDENT[not(matches(@text, '^[a-z][a-zA-Z0-9]*$'))]"/>
+      <message key="matchxpath.match" value="Method names use camelCase."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="snakeCaseTests"/>
+      <property name="query" value="//METHOD_DEF[./MODIFIERS/ANNOTATION/IDENT[@text='Test']]/IDENT[not(matches(@text, '^[a-z][a-z0-9]*(_[a-z0-9]+)*$'))]"/>
+      <message key="matchxpath.match" value="@Test method names use snake_case."/>
+    </module>
+    <module name="FinalParameters">
+      <property name="tokens" value="METHOD_DEF, CTOR_DEF, FOR_EACH_CLAUSE"/>
+    </module>
+    <module name="FinalLocalVariable"/>
+    <module name="UnusedImports"/>
+  </module>
+</module>
