@@ -21,6 +21,10 @@ final class TestAssets {
     return require(ROOT.resolve("suite").resolve(relativePath));
   }
 
+  static Path homebrew(final String name) {
+    return require(ROOT.resolve("homebrew").resolve(name));
+  }
+
   /** Missing files skip the test on a fresh clone but fail it in CI. */
   private static Path require(final Path path) {
     if (!Files.exists(path)) {
