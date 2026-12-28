@@ -1,21 +1,53 @@
 # Leikr
 
-A Game Boy emulator for the JVM, written from scratch in Java with zero runtime dependencies.
+A Game Boy emulator for the JVM, written from scratch in Java with zero runtime dependencies. *Leikr* is Old Norse for "game" and "play".
 
-## Build
+It emulates the original Game Boy (DMG): CPU, graphics, sound, timers, DMA, and ROM-only, MBC1, MBC3 (with clock) and MBC5 cartridges with battery saves. No ROMs and no boot ROM are included.
+
+## Build and run
 
 Requires Java 25 and Maven.
 
 ```sh
+mvn package
+java -jar leikr-frontend/target/leikr.jar game.gb
+```
+
+Run it with `--help` for the options. Progress is saved to `game.sav` next to the ROM.
+
+| Key | Button |
+|---|---|
+| Arrows | Direction pad |
+| X / Z | A / B |
+| Enter / Backspace | Start / Select |
+| Ctrl+O, Ctrl+R, Ctrl+D | Open, reset, debugger |
+
+## Development
+
+```sh
 scripts/install-hooks.sh        # once, enables the Git hooks
 scripts/download-test-roms.sh   # once, fetches the test ROMs
-mvn verify                      # fast checks
+mvn verify                      # fast checks, also run before every commit
 mvn verify -Pfull               # every instruction vector and test ROM
 ```
 
+The CPU drives time: each of its memory accesses first advances all other hardware by one machine cycle. `leikr-core` holds the shared interfaces, each hardware component has its own module, and only `leikr-system` knows them all.
+
+## Accuracy
+
+| Suite | Result |
+|---|---|
+| SingleStepTests SM83 | all 500,000 vectors, including the bus activity of every cycle |
+| Blargg `cpu_instrs`, `instr_timing`, `mem_timing`, `mem_timing-2`, `halt_bug` | pass |
+| Blargg `dmg_sound` | 12 of 12 |
+| `dmg-acid2` | identical to the reference image |
+| `rtc3test`, `mbc3-tester` | pass |
+
+Not emulated: Game Boy Color and Super Game Boy features, MBC2 and rarer cartridges, the object memory corruption bug, and link cable partners.
+
 ## Mooneye test suite
 
-Tests written for other Game Boy models are left out.
+Tests written for other Game Boy models are left out. After an accuracy change, refresh the table with `mvn verify -Pfull -Dleikr.mooneye.update=true`.
 
 <!-- mooneye:start -->
 87 of 94 tests pass.

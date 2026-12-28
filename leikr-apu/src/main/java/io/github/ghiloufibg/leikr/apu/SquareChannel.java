@@ -95,7 +95,7 @@ final class SquareChannel extends Channel {
       timer += period();
       step = step + 1 & WAVE_STEPS - 1;
     }
-    return true;
+    return isActive();
   }
 
   private int period() {
