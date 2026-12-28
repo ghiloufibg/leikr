@@ -2,7 +2,7 @@
 
 A Game Boy emulator for the JVM, written from scratch in Java with zero runtime dependencies. *Leikr* is Old Norse for "game" and "play".
 
-It emulates the original Game Boy (DMG): CPU, graphics, sound, timers, DMA, and ROM-only, MBC1, MBC3 (with clock) and MBC5 cartridges with battery saves. No ROMs and no boot ROM are included.
+It emulates the original Game Boy (DMG): CPU, graphics, sound, timers, DMA, and ROM-only, MBC1, MBC2, MBC3 (with clock) and MBC5 cartridges with battery saves. No ROMs and no boot ROM are included.
 
 ## Build and run
 
@@ -43,14 +43,14 @@ The CPU drives time: each of its memory accesses first advances all other hardwa
 | `dmg-acid2` | identical to the reference image |
 | `rtc3test`, `mbc3-tester` | pass |
 
-Not emulated: Game Boy Color and Super Game Boy features, MBC2 and rarer cartridges, the object memory corruption bug, and link cable partners.
+Not emulated: Game Boy Color and Super Game Boy features, rarer cartridges, the object memory corruption bug, and link cable partners.
 
 ## Mooneye test suite
 
 Tests written for other Game Boy models are left out. After an accuracy change, refresh the table with `mvn verify -Pfull -Dleikr.mooneye.update=true`.
 
 <!-- mooneye:start -->
-87 of 94 tests pass.
+94 of 94 tests pass.
 
 | Test | Result |
 |---|---|
@@ -133,13 +133,13 @@ Tests written for other Game Boy models are left out. After an accuracy change, 
 | `emulator-only/mbc1/rom_4Mb` | pass |
 | `emulator-only/mbc1/rom_512kb` | pass |
 | `emulator-only/mbc1/rom_8Mb` | pass |
-| `emulator-only/mbc2/bits_ramg` | unsupported cartridge |
-| `emulator-only/mbc2/bits_romb` | unsupported cartridge |
-| `emulator-only/mbc2/bits_unused` | unsupported cartridge |
-| `emulator-only/mbc2/ram` | unsupported cartridge |
-| `emulator-only/mbc2/rom_1Mb` | unsupported cartridge |
-| `emulator-only/mbc2/rom_2Mb` | unsupported cartridge |
-| `emulator-only/mbc2/rom_512kb` | unsupported cartridge |
+| `emulator-only/mbc2/bits_ramg` | pass |
+| `emulator-only/mbc2/bits_romb` | pass |
+| `emulator-only/mbc2/bits_unused` | pass |
+| `emulator-only/mbc2/ram` | pass |
+| `emulator-only/mbc2/rom_1Mb` | pass |
+| `emulator-only/mbc2/rom_2Mb` | pass |
+| `emulator-only/mbc2/rom_512kb` | pass |
 | `emulator-only/mbc5/rom_16Mb` | pass |
 | `emulator-only/mbc5/rom_1Mb` | pass |
 | `emulator-only/mbc5/rom_2Mb` | pass |

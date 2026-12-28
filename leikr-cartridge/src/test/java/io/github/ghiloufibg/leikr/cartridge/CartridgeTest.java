@@ -110,6 +110,29 @@ class CartridgeTest {
   }
 
   @Test
+  void mbc2_address_bit_8_chooses_between_bank_and_ram_registers() {
+    final Cartridge cartridge = Cartridge.load(TestRom.create(0x05, 3, 0));
+    cartridge.write(0x2100, 5);
+    assertThat(bankAt(cartridge, 0x4000)).isEqualTo(5);
+    cartridge.write(0x2000, 7);
+    assertThat(bankAt(cartridge, 0x4000)).isEqualTo(5);
+    cartridge.write(0x0100, 0);
+    assertThat(bankAt(cartridge, 0x4000)).isEqualTo(1);
+  }
+
+  @Test
+  void mbc2_ram_holds_512_mirrored_half_bytes() {
+    final Cartridge cartridge = Cartridge.load(TestRom.create(0x05, 0, 0));
+    cartridge.write(0xA000, 0x35);
+    assertThat(cartridge.read(0xA000)).isEqualTo(0xFF);
+    cartridge.write(0x0000, ENABLE_RAM);
+    cartridge.write(0xA000, 0x35);
+    assertThat(cartridge.read(0xA000)).isEqualTo(0xF5);
+    assertThat(cartridge.read(0xA200)).isEqualTo(0xF5);
+    assertThat(cartridge.read(0xA1FF)).isEqualTo(0xF0);
+  }
+
+  @Test
   void mbc3_banks_rom_and_ram() {
     final Cartridge cartridge = Cartridge.load(TestRom.create(0x13, 6, 3));
     cartridge.write(0x2000, 0x7F);

@@ -52,6 +52,18 @@ class BatterySaveTest {
   }
 
   @Test
+  void built_in_mbc2_ram_is_saved_too() {
+    final Cartridge played = cartridge(0x06);
+    played.write(0xA1FF, 0x9);
+    saveAt(NOW).store(played);
+    assertThat(file).hasSize(512);
+
+    final Cartridge resumed = cartridge(0x06);
+    saveAt(NOW).load(resumed);
+    assertThat(resumed.read(0xA1FF)).isEqualTo(0xF9);
+  }
+
+  @Test
   void a_missing_file_leaves_the_cartridge_untouched() {
     final Cartridge cartridge = cartridge(MBC1_BATTERY);
     saveAt(NOW).load(cartridge);

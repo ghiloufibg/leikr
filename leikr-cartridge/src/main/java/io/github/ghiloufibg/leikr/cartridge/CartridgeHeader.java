@@ -75,7 +75,7 @@ public record CartridgeHeader(String title, int typeCode, int romSize, int ramSi
 
   public boolean hasBattery() {
     return switch (typeCode) {
-      case 0x03, 0x09, 0x0F, 0x10, 0x13, 0x1B, 0x1E -> true;
+      case 0x03, 0x06, 0x09, 0x0F, 0x10, 0x13, 0x1B, 0x1E -> true;
       default -> false;
     };
   }
