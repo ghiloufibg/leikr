@@ -33,4 +33,14 @@ if [ ! -d "$target/sm83" ]; then
   mv "$work/sm83-$sm83_commit/v1" "$target/sm83"
 fi
 
+if [ ! -d "$target/homebrew" ]; then
+  echo "Downloading homebrew games..."
+  mkdir "$work/homebrew"
+  fetch https://github.com/pinobatch/libbet/releases/download/v0.08/libbet.gb \
+    3607412031c8287cf878299ce96e581e85b852dde703806343b95576fa3ff1a9 "$work/homebrew/libbet.gb"
+  fetch https://github.com/pinobatch/240p-test-mini/releases/download/v0.23/gb240p.gb \
+    733eb6e7ec0719752ddd5fcda4e715c2f2e20f4ac4bc971c4bd1d49272f9bb04 "$work/homebrew/gb240p.gb"
+  mv "$work/homebrew" "$target/homebrew"
+fi
+
 echo "Test ROMs are ready in $target"
