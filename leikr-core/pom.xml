@@ -6,7 +6,7 @@
   <parent>
     <groupId>io.github.ghiloufibg</groupId>
     <artifactId>leikr</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-alpha.1</version>
   </parent>
   <artifactId>leikr-core</artifactId>
   <description>shared types, exceptions and configuration</description>
