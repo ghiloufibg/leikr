@@ -64,29 +64,32 @@ public final class Cpu {
       bus.idle();
       return;
     }
+    // EI takes effect only after the instruction that follows it.
+    final boolean enableAfterwards = interruptEnableScheduled;
+    final int opcode = bus.read(registers.pc());
     if (halted) {
+      // A sleeping CPU keeps fetching the next opcode until an interrupt is pending.
       if (interrupts.pending() == 0) {
-        bus.idle();
         return;
       }
       halted = false;
     }
+    // Interrupts are sampled while the next opcode is being fetched, which discards that opcode.
     if (interruptsEnabled && interrupts.pending() != 0) {
       dispatchInterrupt();
       return;
     }
-    // EI takes effect only after the instruction that follows it.
-    final boolean enableAfterwards = interruptEnableScheduled;
-    execute(fetchOpcode());
+    advancePastOpcode();
+    execute(opcode);
     if (enableAfterwards && interruptEnableScheduled) {
       interruptsEnabled = true;
       interruptEnableScheduled = false;
     }
   }
 
+  /** Runs the four cycles that follow the discarded opcode fetch. */
   private void dispatchInterrupt() {
     interruptsEnabled = false;
-    bus.idle();
     bus.idle();
     pushByte(registers.pc() >> 8);
     // The vector is chosen after the first push: if that push overwrites IE and nothing is pending
@@ -103,14 +106,12 @@ public final class Cpu {
     registers.setPc(FIRST_INTERRUPT_VECTOR + 8 * number);
   }
 
-  private int fetchOpcode() {
-    final int opcode = bus.read(registers.pc());
+  private void advancePastOpcode() {
     if (repeatNextFetch) {
       repeatNextFetch = false;
     } else {
       registers.setPc(registers.pc() + 1);
     }
-    return opcode;
   }
 
   private int fetchByte() {
