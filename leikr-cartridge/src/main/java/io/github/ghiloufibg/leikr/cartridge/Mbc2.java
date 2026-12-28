@@ -1,5 +1,8 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+
 /** MBC2: up to 256 KiB of ROM, and 512 half-bytes of RAM built into the controller itself. */
 final class Mbc2 implements Cartridge {
 
@@ -58,5 +61,19 @@ final class Mbc2 implements Cartridge {
     } else {
       ramEnabled = value == 0xA;
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    ram.saveState(out);
+    out.putBoolean(ramEnabled);
+    out.putInt(romBank);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    ram.loadState(in);
+    ramEnabled = in.getBoolean();
+    romBank = in.getInt();
   }
 }

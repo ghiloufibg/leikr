@@ -1,7 +1,11 @@
 package io.github.ghiloufibg.leikr.ppu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /** The up to ten objects (sprites) found on the current line, in drawing priority order. */
-final class ObjectScan {
+final class ObjectScan implements Stateful {
 
   static final int ENTRY_SIZE = 4;
 
@@ -50,5 +54,19 @@ final class ObjectScan {
 
   int takeNext() {
     return entries[next++];
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInts(entries);
+    out.putInt(count);
+    out.putInt(next);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    in.getInts(entries);
+    count = in.getInt();
+    next = in.getInt();
   }
 }

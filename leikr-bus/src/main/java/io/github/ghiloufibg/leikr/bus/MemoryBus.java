@@ -2,9 +2,12 @@ package io.github.ghiloufibg.leikr.bus;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 
 /** The memory map: work RAM and high RAM, plus routing to every other component. */
-public final class MemoryBus implements AddressSpace {
+public final class MemoryBus implements AddressSpace, Stateful {
 
   private static final int WORK_RAM_SIZE = 0x2000;
   private static final int OBJECT_MEMORY = 0xFE00;
@@ -85,5 +88,17 @@ public final class MemoryBus implements AddressSpace {
     } else {
       highRam[address - HIGH_RAM] = (byte) value;
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putBytes(workRam);
+    out.putBytes(highRam);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    in.getBytes(workRam);
+    in.getBytes(highRam);
   }
 }

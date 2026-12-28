@@ -1,5 +1,8 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+
 /** MBC5: up to 8 MiB of ROM and 128 KiB of RAM. Unlike MBC1 and MBC3, ROM bank 0 is selectable. */
 final class Mbc5 implements Cartridge {
 
@@ -57,5 +60,21 @@ final class Mbc5 implements Cartridge {
         }
       }
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    ram.saveState(out);
+    out.putBoolean(ramEnabled);
+    out.putInt(romBank);
+    out.putInt(ramBank);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    ram.loadState(in);
+    ramEnabled = in.getBoolean();
+    romBank = in.getInt();
+    ramBank = in.getInt();
   }
 }

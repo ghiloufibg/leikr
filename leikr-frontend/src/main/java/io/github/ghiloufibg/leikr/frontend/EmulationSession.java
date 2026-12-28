@@ -8,6 +8,8 @@ import io.github.ghiloufibg.leikr.core.LeikrAudioException;
 import io.github.ghiloufibg.leikr.core.LeikrException;
 import io.github.ghiloufibg.leikr.core.LeikrLogging;
 import io.github.ghiloufibg.leikr.core.LeikrRomException;
+import io.github.ghiloufibg.leikr.core.LeikrSaveException;
+import io.github.ghiloufibg.leikr.core.SaveFiles;
 import io.github.ghiloufibg.leikr.debugger.Debugger;
 import io.github.ghiloufibg.leikr.debugger.DebuggerCommand;
 import io.github.ghiloufibg.leikr.debugger.DebuggerSnapshot;
@@ -32,6 +34,8 @@ final class EmulationSession {
     void onFrame(byte[] shades);
 
     void onError(LeikrException error);
+
+    void onStateSaved(int slot);
   }
 
   private static final System.Logger LOGGER = LeikrLogging.logger(EmulationSession.class);
@@ -47,7 +51,8 @@ final class EmulationSession {
   private final ButtonState buttons;
   private final Listener listener;
   private final Thread thread;
-  private final Queue<DebuggerCommand> commands = new ConcurrentLinkedQueue<>();
+  private final Path rom;
+  private final Queue<Runnable> commands = new ConcurrentLinkedQueue<>();
 
   private volatile boolean running = true;
   private volatile Consumer<DebuggerSnapshot> snapshots;
@@ -58,10 +63,11 @@ final class EmulationSession {
       final ButtonState buttons,
       final Listener listener) {
     this.config = config;
+    this.rom = rom;
     this.buttons = buttons;
     this.listener = listener;
     cartridge = Cartridge.load(readRom(rom));
-    save = new BatterySave(BatterySave.fileFor(rom), InstantSource.system());
+    save = new BatterySave(SaveFiles.besideRom(rom, ".sav"), InstantSource.system());
     save.load(cartridge);
     gameBoy = new GameBoy(cartridge, config.sampleRate());
     debugger = new Debugger(gameBoy);
@@ -92,7 +98,30 @@ final class EmulationSession {
   }
 
   void send(final DebuggerCommand command) {
-    commands.add(command);
+    commands.add(() -> debugger.execute(command));
+  }
+
+  void saveState(final int slot) {
+    commands.add(
+        () -> {
+          SaveFiles.write(stateFile(slot), gameBoy.saveState());
+          listener.onStateSaved(slot);
+        });
+  }
+
+  void loadState(final int slot) {
+    commands.add(
+        () -> {
+          final Path file = stateFile(slot);
+          if (!Files.exists(file)) {
+            throw new LeikrSaveException("There is no saved state in slot " + slot);
+          }
+          gameBoy.loadState(SaveFiles.read(file));
+        });
+  }
+
+  private Path stateFile(final int slot) {
+    return SaveFiles.besideRom(rom, ".state" + slot);
   }
 
   /** Delivers debugger snapshots to the consumer until it is replaced; null switches them off. */
@@ -145,11 +174,21 @@ final class EmulationSession {
 
   private boolean executeCommands() {
     boolean any = false;
-    for (DebuggerCommand command = commands.poll(); command != null; command = commands.poll()) {
-      debugger.execute(command);
+    for (Runnable command = commands.poll(); command != null; command = commands.poll()) {
+      runReportingErrors(command);
       any = true;
     }
     return any;
+  }
+
+  /** A failed command, such as loading an empty slot, must not end the game. */
+  private void runReportingErrors(final Runnable command) {
+    try {
+      command.run();
+    } catch (final LeikrException e) {
+      LOGGER.log(System.Logger.Level.ERROR, "The command failed", e);
+      listener.onError(e);
+    }
   }
 
   private void publishSnapshot(final boolean due) {

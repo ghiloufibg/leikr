@@ -2,6 +2,9 @@ package io.github.ghiloufibg.leikr.system;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 
 /**
@@ -11,7 +14,7 @@ import io.github.ghiloufibg.leikr.core.Timing;
  * when a selected bit of that counter falls, so resetting DIV or changing TAC can also make it
  * count. The serial port and the sound chip watch other bits of the same counter.
  */
-final class Timer implements AddressSpace {
+final class Timer implements AddressSpace, Stateful {
 
   static final int DIVIDER = 0xFF04;
   static final int COUNTER = 0xFF05;
@@ -122,5 +125,25 @@ final class Timer implements AddressSpace {
       // Writes land in the middle of a machine cycle, so an overflow they cause is over by its end.
       reloadAfterOverflow();
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(divider);
+    out.putInt(counter);
+    out.putInt(modulo);
+    out.putInt(control);
+    out.putBoolean(overflowed);
+    out.putBoolean(reloading);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    divider = in.getInt();
+    counter = in.getInt();
+    modulo = in.getInt();
+    control = in.getInt();
+    overflowed = in.getBoolean();
+    reloading = in.getBoolean();
   }
 }

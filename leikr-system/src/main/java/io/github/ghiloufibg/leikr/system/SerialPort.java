@@ -2,10 +2,13 @@ package io.github.ghiloufibg.leikr.system;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import java.util.function.IntConsumer;
 
 /** The link port with no cable attached: sent bytes go to a listener, received bits are all 1. */
-final class SerialPort implements AddressSpace {
+final class SerialPort implements AddressSpace, Stateful {
 
   static final int DATA = 0xFF01;
   static final int CONTROL = 0xFF02;
@@ -61,5 +64,19 @@ final class SerialPort implements AddressSpace {
     } else {
       remainingBits = 0;
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(data);
+    out.putInt(control);
+    out.putInt(remainingBits);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    data = in.getInt();
+    control = in.getInt();
+    remainingBits = in.getInt();
   }
 }

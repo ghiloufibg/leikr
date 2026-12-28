@@ -1,9 +1,12 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 
 /** External RAM split into 8 KiB banks. */
-public final class RamBanks {
+public final class RamBanks implements Stateful {
 
   static final int BANK_SIZE = 0x2000;
 
@@ -38,5 +41,15 @@ public final class RamBanks {
 
   void restore(final byte[] source) {
     System.arraycopy(source, 0, data, 0, data.length);
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putBytes(data);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    in.getBytes(data);
   }
 }

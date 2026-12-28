@@ -1,12 +1,15 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 
 /**
  * The MBC3 clock. It advances with emulated time, which keeps runs deterministic; wall-clock time
  * that passed while the emulator was closed is added when a save is loaded.
  */
-final class RealTimeClock {
+final class RealTimeClock implements Stateful {
 
   static final int REGISTERS = 5;
 
@@ -101,5 +104,19 @@ final class RealTimeClock {
       latched[i] = latchedValues[i] & WRITABLE_BITS[i];
     }
     subSecondClocks = 0;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInts(live);
+    out.putInts(latched);
+    out.putInt(subSecondClocks);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    in.getInts(live);
+    in.getInts(latched);
+    subSecondClocks = in.getInt();
   }
 }

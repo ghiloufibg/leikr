@@ -1,5 +1,9 @@
 package io.github.ghiloufibg.leikr.ppu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /**
  * Draws one line, one dot at a time, the way the hardware does: a fetcher reads tiles into a queue
  * of eight background pixels while a second queue of eight object pixels is mixed in on output.
@@ -7,7 +11,7 @@ package io.github.ghiloufibg.leikr.ppu;
  * <p>The length of mode 3 is not computed anywhere. It follows from the stalls: fine scrolling
  * drops pixels, a window start refills the queue, and each object pauses the output.
  */
-final class PixelPipeline {
+final class PixelPipeline implements Stateful {
 
   private static final int WIDTH = Ppu.WIDTH;
   private static final int TILE_WIDTH = 8;
@@ -255,5 +259,51 @@ final class PixelPipeline {
 
   private int sourceRow() {
     return drawingWindow ? windowLine : registers.ly + registers.scrollY & 0xFF;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    objects.saveState(out);
+    out.putInt(backgroundLow);
+    out.putInt(backgroundHigh);
+    out.putInt(backgroundCount);
+    out.putInt(objectLow);
+    out.putInt(objectHigh);
+    out.putInt(objectUsesPalette1);
+    out.putInt(objectIsBehind);
+    out.putInt(fetchStep);
+    out.putInt(fetchColumn);
+    out.putInt(fetchTile);
+    out.putInt(fetchLow);
+    out.putInt(fetchHigh);
+    out.putInt(position);
+    out.putInt(pixelsToDrop);
+    out.putInt(objectStall);
+    out.putBoolean(windowReached);
+    out.putBoolean(drawingWindow);
+    out.putInt(windowLine);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    objects.loadState(in);
+    backgroundLow = in.getInt();
+    backgroundHigh = in.getInt();
+    backgroundCount = in.getInt();
+    objectLow = in.getInt();
+    objectHigh = in.getInt();
+    objectUsesPalette1 = in.getInt();
+    objectIsBehind = in.getInt();
+    fetchStep = in.getInt();
+    fetchColumn = in.getInt();
+    fetchTile = in.getInt();
+    fetchLow = in.getInt();
+    fetchHigh = in.getInt();
+    position = in.getInt();
+    pixelsToDrop = in.getInt();
+    objectStall = in.getInt();
+    windowReached = in.getBoolean();
+    drawingWindow = in.getBoolean();
+    windowLine = in.getInt();
   }
 }

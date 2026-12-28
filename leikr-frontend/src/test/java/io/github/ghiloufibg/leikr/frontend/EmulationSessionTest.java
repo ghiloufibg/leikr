@@ -54,6 +54,8 @@ class EmulationSessionTest {
   private Path rom;
   private Path save;
 
+  private final BlockingQueue<LeikrException> errors = new LinkedBlockingQueue<>();
+  private final BlockingQueue<Integer> savedSlots = new LinkedBlockingQueue<>();
   private final CountDownLatch frames = new CountDownLatch(10);
 
   private final EmulationSession.Listener listener =
@@ -65,7 +67,12 @@ class EmulationSessionTest {
 
         @Override
         public void onError(final LeikrException error) {
-          throw error;
+          errors.add(error);
+        }
+
+        @Override
+        public void onStateSaved(final int slot) {
+          savedSlots.add(slot);
         }
       };
 
@@ -118,6 +125,35 @@ class EmulationSessionTest {
         assertThat(snapshot).isNotNull();
       } while (!snapshot.paused());
       assertThat(snapshot.cpu().sp()).isEqualTo(0xFFFE);
+    } finally {
+      session.stop();
+    }
+  }
+
+  @Test
+  void a_state_slot_can_be_saved_and_loaded() throws Exception {
+    final EmulationSession session = start(new ButtonState());
+    try {
+      session.saveState(3);
+      assertThat(savedSlots.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS)).isEqualTo(3);
+      assertThat(directory.resolve("game.state3")).isNotEmptyFile();
+      session.loadState(3);
+      session.saveState(4);
+      assertThat(savedSlots.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS)).isEqualTo(4);
+      assertThat(errors).isEmpty();
+    } finally {
+      session.stop();
+    }
+  }
+
+  @Test
+  void loading_an_empty_slot_is_reported_and_the_game_goes_on() throws Exception {
+    final EmulationSession session = start(new ButtonState());
+    try {
+      session.loadState(5);
+      assertThat(errors.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS)).hasMessageContaining("slot 5");
+      session.saveState(1);
+      assertThat(savedSlots.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS)).isEqualTo(1);
     } finally {
       session.stop();
     }

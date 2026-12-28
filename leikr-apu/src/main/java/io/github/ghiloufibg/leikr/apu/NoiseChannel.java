@@ -1,5 +1,8 @@
 package io.github.ghiloufibg.leikr.apu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+
 /** Pseudo-random noise from a linear feedback shift register. */
 final class NoiseChannel extends Channel {
 
@@ -89,5 +92,23 @@ final class NoiseChannel extends Channel {
   @Override
   boolean isDacEnabled() {
     return envelope.isDacEnabled();
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    super.saveState(out);
+    envelope.saveState(out);
+    out.putInt(polynomial);
+    out.putInt(shiftRegister);
+    out.putInt(timer);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    super.loadState(in);
+    envelope.loadState(in);
+    polynomial = in.getInt();
+    shiftRegister = in.getInt();
+    timer = in.getInt();
   }
 }

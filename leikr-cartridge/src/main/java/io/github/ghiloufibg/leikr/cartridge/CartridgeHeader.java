@@ -2,9 +2,15 @@ package io.github.ghiloufibg.leikr.cartridge;
 
 import io.github.ghiloufibg.leikr.core.LeikrRomException;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.CRC32;
 
-/** The ROM header at 0x0100-0x014F. */
-public record CartridgeHeader(String title, int typeCode, int romSize, int ramSize, int checksum) {
+/**
+ * The ROM header at 0x0100-0x014F.
+ *
+ * @param romChecksum covers the whole ROM, to tell games apart reliably
+ */
+public record CartridgeHeader(
+    String title, int typeCode, int romSize, int ramSize, int checksum, long romChecksum) {
 
   private static final int HEADER_END = 0x150;
   private static final int TITLE = 0x134;
@@ -33,7 +39,14 @@ public record CartridgeHeader(String title, int typeCode, int romSize, int ramSi
         rom[TYPE] & 0xFF,
         romSize,
         decodeRamSize(rom[RAM_SIZE] & 0xFF),
-        rom[CHECKSUM] & 0xFF);
+        rom[CHECKSUM] & 0xFF,
+        checksumOf(rom));
+  }
+
+  private static long checksumOf(final byte[] rom) {
+    final CRC32 crc = new CRC32();
+    crc.update(rom);
+    return crc.getValue();
   }
 
   private static void verifyChecksum(final byte[] rom) {

@@ -1,12 +1,15 @@
 package io.github.ghiloufibg.leikr.apu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 
 /**
  * Turns the output level, sampled every machine cycle, into audio at the host's rate: average over
  * each output sample, then remove the constant part like the console's output capacitor does.
  */
-final class Mixer {
+final class Mixer implements Stateful {
 
   private static final int GAIN = 48;
   private static final double CAPACITOR_CHARGE_PER_CLOCK = 0.999958;
@@ -62,5 +65,29 @@ final class Mixer {
 
   private static int clamp(final float value) {
     return Math.clamp((long) value, Short.MIN_VALUE, Short.MAX_VALUE);
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(left);
+    out.putInt(right);
+    out.putInt(leftSum);
+    out.putInt(rightSum);
+    out.putInt(summed);
+    out.putInt(phase);
+    out.putFloat(leftCapacitor);
+    out.putFloat(rightCapacitor);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    left = in.getInt();
+    right = in.getInt();
+    leftSum = in.getInt();
+    rightSum = in.getInt();
+    summed = in.getInt();
+    phase = in.getInt();
+    leftCapacitor = in.getFloat();
+    rightCapacitor = in.getFloat();
   }
 }

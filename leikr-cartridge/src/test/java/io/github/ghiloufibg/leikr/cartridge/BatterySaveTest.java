@@ -117,11 +117,4 @@ class BatterySaveTest {
     saveAt(NOW.minusSeconds(500)).load(resumed);
     assertThat(((Mbc3) resumed).clock().orElseThrow().liveRegisters()).containsOnly(0);
   }
-
-  @Test
-  void the_save_file_sits_next_to_the_rom() {
-    assertThat(BatterySave.fileFor(Path.of("games", "my.game.gb")))
-        .isEqualTo(Path.of("games", "my.game.sav"));
-    assertThat(BatterySave.fileFor(Path.of("noextension"))).isEqualTo(Path.of("noextension.sav"));
-  }
 }

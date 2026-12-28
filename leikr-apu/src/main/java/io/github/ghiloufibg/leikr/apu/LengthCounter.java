@@ -1,7 +1,11 @@
 package io.github.ghiloufibg.leikr.apu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /** Switches a channel off after a programmed time. */
-final class LengthCounter {
+final class LengthCounter implements Stateful {
 
   private final int maximum;
   private int remaining;
@@ -47,5 +51,17 @@ final class LengthCounter {
   /** Power-off clears the enable bit, but the original Game Boy keeps the count. */
   void powerOff() {
     enabled = false;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(remaining);
+    out.putBoolean(enabled);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    remaining = in.getInt();
+    enabled = in.getBoolean();
   }
 }

@@ -4,6 +4,9 @@ import io.github.ghiloufibg.leikr.apu.Apu;
 import io.github.ghiloufibg.leikr.bus.MemoryBus;
 import io.github.ghiloufibg.leikr.cartridge.Cartridge;
 import io.github.ghiloufibg.leikr.core.CpuBus;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 import io.github.ghiloufibg.leikr.ppu.Ppu;
 
@@ -11,7 +14,7 @@ import io.github.ghiloufibg.leikr.ppu.Ppu;
  * Keeps the machine in step with the CPU: every bus cycle first advances all other hardware by one
  * machine cycle and then performs the access.
  */
-final class SystemBus implements CpuBus {
+final class SystemBus implements CpuBus, Stateful {
 
   private final MemoryBus memory;
   private final Cartridge cartridge;
@@ -87,5 +90,17 @@ final class SystemBus implements CpuBus {
       stopped = false;
     }
     return stopped;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putLong(clock);
+    out.putBoolean(stopped);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    clock = in.getLong();
+    stopped = in.getBoolean();
   }
 }

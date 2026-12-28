@@ -1,10 +1,13 @@
 package io.github.ghiloufibg.leikr.apu;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 
 /** The sound chip: four channels, the sequencer that modulates them, and the output mixer. */
-public final class Apu implements AddressSpace {
+public final class Apu implements AddressSpace, Stateful {
 
   public static final int FIRST_REGISTER = 0xFF10;
   public static final int LAST_REGISTER = 0xFF3F;
@@ -215,5 +218,31 @@ public final class Apu implements AddressSpace {
     wave.powerOff();
     masterVolume = 0;
     panning = 0;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    square1.saveState(out);
+    square2.saveState(out);
+    wave.saveState(out);
+    noise.saveState(out);
+    mixer.saveState(out);
+    out.putBoolean(powered);
+    out.putInt(masterVolume);
+    out.putInt(panning);
+    out.putInt(nextSequencerStep);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    square1.loadState(in);
+    square2.loadState(in);
+    wave.loadState(in);
+    noise.loadState(in);
+    mixer.loadState(in);
+    powered = in.getBoolean();
+    masterVolume = in.getInt();
+    panning = in.getInt();
+    nextSequencerStep = in.getInt();
   }
 }

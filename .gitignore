@@ -2,6 +2,7 @@ target/
 claudedocs/
 leikr-tests/roms/
 *.sav
+*.state[1-9]
 .idea/
 *.iml
 .vscode/

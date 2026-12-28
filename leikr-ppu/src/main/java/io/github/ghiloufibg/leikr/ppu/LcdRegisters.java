@@ -1,7 +1,11 @@
 package io.github.ghiloufibg.leikr.ppu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /** Registers shared by the mode timing and the pixel pipeline. */
-final class LcdRegisters {
+final class LcdRegisters implements Stateful {
 
   static final int LCD_ENABLED = 0x80;
   static final int WINDOW_MAP_HIGH = 0x40;
@@ -29,5 +33,33 @@ final class LcdRegisters {
 
   int objectHeight() {
     return isSet(TALL_OBJECTS) ? 16 : 8;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(control);
+    out.putInt(scrollY);
+    out.putInt(scrollX);
+    out.putInt(ly);
+    out.putInt(lyCompare);
+    out.putInt(backgroundPalette);
+    out.putInt(objectPalette0);
+    out.putInt(objectPalette1);
+    out.putInt(windowY);
+    out.putInt(windowX);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    control = in.getInt();
+    scrollY = in.getInt();
+    scrollX = in.getInt();
+    ly = in.getInt();
+    lyCompare = in.getInt();
+    backgroundPalette = in.getInt();
+    objectPalette0 = in.getInt();
+    objectPalette1 = in.getInt();
+    windowY = in.getInt();
+    windowX = in.getInt();
   }
 }

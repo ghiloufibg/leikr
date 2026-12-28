@@ -2,6 +2,9 @@ package io.github.ghiloufibg.leikr.cpu;
 
 import io.github.ghiloufibg.leikr.core.CpuBus;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 
 /**
  * The Sharp SM83.
@@ -10,7 +13,7 @@ import io.github.ghiloufibg.leikr.core.Interrupts;
  * operands. Besides being compact, this keeps every method small enough for the JIT compiler, which
  * refuses to compile one giant 256-case switch.
  */
-public final class Cpu {
+public final class Cpu implements Stateful {
 
   private static final int MEMORY_OPERAND = 6;
   private static final int HIGH_PAGE = 0xFF00;
@@ -455,5 +458,25 @@ public final class Cpu {
     } else {
       writePair(pair, value);
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    registers.saveState(out);
+    out.putBoolean(interruptsEnabled);
+    out.putBoolean(interruptEnableScheduled);
+    out.putBoolean(halted);
+    out.putBoolean(repeatNextFetch);
+    out.putBoolean(lockedUp);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    registers.loadState(in);
+    interruptsEnabled = in.getBoolean();
+    interruptEnableScheduled = in.getBoolean();
+    halted = in.getBoolean();
+    repeatNextFetch = in.getBoolean();
+    lockedUp = in.getBoolean();
   }
 }

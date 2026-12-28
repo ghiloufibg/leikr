@@ -1,13 +1,11 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
 import io.github.ghiloufibg.leikr.core.LeikrSaveException;
-import java.io.IOException;
+import io.github.ghiloufibg.leikr.core.SaveFiles;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.Optional;
@@ -30,19 +28,12 @@ public final class BatterySave {
     this.time = time;
   }
 
-  /** Replaces the extension of the ROM file with {@code .sav}. */
-  public static Path fileFor(final Path rom) {
-    final String name = rom.getFileName().toString();
-    final int dot = name.lastIndexOf('.');
-    return rom.resolveSibling((dot > 0 ? name.substring(0, dot) : name) + ".sav");
-  }
-
   /** Restores the cartridge. Does nothing if it has no battery or was never saved. */
   public void load(final Cartridge cartridge) {
     if (!cartridge.header().hasBattery() || !Files.exists(file)) {
       return;
     }
-    final byte[] content = readFile();
+    final byte[] content = SaveFiles.read(file);
     final int ramSize = cartridge.ram().size();
     final Optional<RealTimeClock> clock = clockOf(cartridge);
     final boolean hasClockBlock = clock.isPresent() && content.length == ramSize + CLOCK_BLOCK_SIZE;
@@ -94,7 +85,7 @@ public final class BatterySave {
             .order(ByteOrder.LITTLE_ENDIAN)
             .put(ram);
     clock.ifPresent(present -> writeClock(present, content));
-    writeFile(content.array());
+    SaveFiles.write(file, content.array());
     lastStoredRam = ram;
   }
 
@@ -110,28 +101,5 @@ public final class BatterySave {
 
   private static Optional<RealTimeClock> clockOf(final Cartridge cartridge) {
     return cartridge instanceof final Mbc3 mbc3 ? mbc3.clock() : Optional.empty();
-  }
-
-  private byte[] readFile() {
-    try {
-      return Files.readAllBytes(file);
-    } catch (final IOException e) {
-      throw new LeikrSaveException("Cannot read the save file " + file, e);
-    }
-  }
-
-  private void writeFile(final byte[] content) {
-    final Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-    try {
-      Files.write(temporary, content);
-      try {
-        Files.move(
-            temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-      } catch (final AtomicMoveNotSupportedException e) {
-        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-      }
-    } catch (final IOException e) {
-      throw new LeikrSaveException("Cannot write the save file " + file, e);
-    }
   }
 }

@@ -1,7 +1,7 @@
 package io.github.ghiloufibg.leikr.core;
 
 /** The IF and IE registers. */
-public final class Interrupts implements AddressSpace {
+public final class Interrupts implements AddressSpace, Stateful {
 
   public static final int VBLANK = 0x01;
   public static final int LCD_STATUS = 0x02;
@@ -42,5 +42,17 @@ public final class Interrupts implements AddressSpace {
     } else {
       requested = value & ALL;
     }
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(requested);
+    out.putInt(enabled);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    requested = in.getInt();
+    enabled = in.getInt();
   }
 }

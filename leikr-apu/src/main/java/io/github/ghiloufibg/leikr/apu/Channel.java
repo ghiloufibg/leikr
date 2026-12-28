@@ -1,7 +1,11 @@
 package io.github.ghiloufibg.leikr.apu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /** What the four sound channels have in common. Registers are numbered 0 to 4 as in NRx0-NRx4. */
-abstract sealed class Channel permits SquareChannel, WaveChannel, NoiseChannel {
+abstract sealed class Channel implements Stateful permits SquareChannel, WaveChannel, NoiseChannel {
 
   private static final int TRIGGER = 0x80;
   private static final int LENGTH_ENABLED = 0x40;
@@ -69,5 +73,17 @@ abstract sealed class Channel permits SquareChannel, WaveChannel, NoiseChannel {
       return 0;
     }
     return (active ? level() : 0) * 2 - 15;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    length.saveState(out);
+    out.putBoolean(active);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    length.loadState(in);
+    active = in.getBoolean();
   }
 }

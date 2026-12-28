@@ -1,6 +1,8 @@
 package io.github.ghiloufibg.leikr.apu;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
 
 /** Plays 32 four-bit samples from wave RAM. */
 final class WaveChannel extends Channel {
@@ -126,5 +128,31 @@ final class WaveChannel extends Channel {
   @Override
   boolean isDacEnabled() {
     return dacEnabled;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    super.saveState(out);
+    out.putBytes(waveRam);
+    out.putBoolean(dacEnabled);
+    out.putInt(volumeCode);
+    out.putInt(frequency);
+    out.putInt(timer);
+    out.putInt(position);
+    out.putInt(sampleByte);
+    out.putBoolean(justFetched);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    super.loadState(in);
+    in.getBytes(waveRam);
+    dacEnabled = in.getBoolean();
+    volumeCode = in.getInt();
+    frequency = in.getInt();
+    timer = in.getInt();
+    position = in.getInt();
+    sampleByte = in.getInt();
+    justFetched = in.getBoolean();
   }
 }

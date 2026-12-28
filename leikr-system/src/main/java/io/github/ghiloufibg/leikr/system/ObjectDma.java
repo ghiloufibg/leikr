@@ -1,10 +1,13 @@
 package io.github.ghiloufibg.leikr.system;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.ppu.Ppu;
 
 /** Copies 160 bytes into object memory, one per machine cycle, sharing the buses with the CPU. */
-final class ObjectDma implements AddressSpace {
+final class ObjectDma implements AddressSpace, Stateful {
 
   static final int REGISTER = 0xFF46;
 
@@ -82,5 +85,25 @@ final class ObjectDma implements AddressSpace {
   public void write(final int address, final int value) {
     register = value;
     startDelay = START_DELAY;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(register);
+    out.putInt(startDelay);
+    out.putBoolean(active);
+    out.putInt(base);
+    out.putInt(position);
+    out.putInt(transferredValue);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    register = in.getInt();
+    startDelay = in.getInt();
+    active = in.getBoolean();
+    base = in.getInt();
+    position = in.getInt();
+    transferredValue = in.getInt();
   }
 }

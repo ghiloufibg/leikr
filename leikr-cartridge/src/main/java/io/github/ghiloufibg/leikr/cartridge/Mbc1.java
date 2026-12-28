@@ -1,5 +1,8 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+
 /**
  * MBC1: up to 2 MiB of ROM or 32 KiB of RAM.
  *
@@ -71,5 +74,23 @@ final class Mbc1 implements Cartridge {
 
   private int ramBank() {
     return advancedMode ? upperBank : 0;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    ram.saveState(out);
+    out.putBoolean(ramEnabled);
+    out.putInt(lowerBank);
+    out.putInt(upperBank);
+    out.putBoolean(advancedMode);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    ram.loadState(in);
+    ramEnabled = in.getBoolean();
+    lowerBank = in.getInt();
+    upperBank = in.getInt();
+    advancedMode = in.getBoolean();
   }
 }

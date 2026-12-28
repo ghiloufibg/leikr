@@ -9,6 +9,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
+import java.util.function.ObjIntConsumer;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -17,12 +18,15 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /** The main window. Lives on the Swing event thread. */
 final class EmulatorWindow extends JFrame implements EmulationSession.Listener {
 
   private static final String NAME = "Leikr";
+  private static final int STATE_SLOTS = 9;
+  private static final int NOTICE_MILLISECONDS = 2_000;
 
   private final transient EmulatorConfig config;
   private final transient ButtonState buttons = new ButtonState();
@@ -67,17 +71,47 @@ final class EmulatorWindow extends JFrame implements EmulationSession.Listener {
     final JMenu game = new JMenu("Game");
     game.add(item("Open...", KeyEvent.VK_O, this::chooseRom));
     game.add(item("Reset", KeyEvent.VK_R, this::reset));
+    final JMenu states = new JMenu("States");
+    for (int slot = 1; slot <= STATE_SLOTS; slot++) {
+      states.add(stateItem("Load state ", slot, 0, EmulationSession::loadState));
+    }
+    states.addSeparator();
+    for (int slot = 1; slot <= STATE_SLOTS; slot++) {
+      states.add(
+          stateItem("Save state ", slot, InputEvent.SHIFT_DOWN_MASK, EmulationSession::saveState));
+    }
     final JMenu tools = new JMenu("Tools");
     tools.add(item("Debugger", KeyEvent.VK_D, this::openDebugger));
     final JMenuBar bar = new JMenuBar();
     bar.add(game);
+    bar.add(states);
     bar.add(tools);
     return bar;
   }
 
+  private JMenuItem stateItem(
+      final String text,
+      final int slot,
+      final int modifiers,
+      final ObjIntConsumer<EmulationSession> action) {
+    return item(
+        text + slot,
+        KeyStroke.getKeyStroke(KeyEvent.VK_F1 + slot - 1, modifiers),
+        () -> {
+          if (session != null) {
+            action.accept(session, slot);
+          }
+        });
+  }
+
   private static JMenuItem item(final String text, final int key, final Runnable action) {
+    return item(text, KeyStroke.getKeyStroke(key, InputEvent.CTRL_DOWN_MASK), action);
+  }
+
+  private static JMenuItem item(
+      final String text, final KeyStroke shortcut, final Runnable action) {
     final JMenuItem item = new JMenuItem(text);
-    item.setAccelerator(KeyStroke.getKeyStroke(key, InputEvent.CTRL_DOWN_MASK));
+    item.setAccelerator(shortcut);
     item.addActionListener(event -> action.run());
     return item;
   }
@@ -102,12 +136,16 @@ final class EmulatorWindow extends JFrame implements EmulationSession.Listener {
     try {
       session = EmulationSession.start(config, newRom, buttons, this);
       rom = newRom;
-      setTitle(session.title().isEmpty() ? NAME : session.title() + " - " + NAME);
+      setTitle(gameTitle());
       observeSession();
     } catch (final LeikrException e) {
       setTitle(NAME);
       showError(e);
     }
+  }
+
+  private String gameTitle() {
+    return session == null || session.title().isEmpty() ? NAME : session.title() + " - " + NAME;
   }
 
   private void stopSession() {
@@ -160,6 +198,18 @@ final class EmulatorWindow extends JFrame implements EmulationSession.Listener {
   @Override
   public void onError(final LeikrException error) {
     SwingUtilities.invokeLater(() -> showError(error));
+  }
+
+  /** Saving changes nothing on the screen, so the title confirms it for a moment. */
+  @Override
+  public void onStateSaved(final int slot) {
+    SwingUtilities.invokeLater(
+        () -> {
+          setTitle(gameTitle() + " - state " + slot + " saved");
+          final Timer timer = new Timer(NOTICE_MILLISECONDS, event -> setTitle(gameTitle()));
+          timer.setRepeats(false);
+          timer.start();
+        });
   }
 
   private void showError(final LeikrException error) {

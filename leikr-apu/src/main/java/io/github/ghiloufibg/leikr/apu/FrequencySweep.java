@@ -1,5 +1,9 @@
 package io.github.ghiloufibg.leikr.apu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /**
  * Slides the frequency of the first square channel.
  *
@@ -7,7 +11,7 @@ package io.github.ghiloufibg.leikr.apu;
  * channel off, and that check also runs on trigger and a second time after every update, even
  * though the second result is thrown away.
  */
-final class FrequencySweep {
+final class FrequencySweep implements Stateful {
 
   static final int OVERFLOW = -1;
   static final int UNCHANGED = -2;
@@ -82,5 +86,23 @@ final class FrequencySweep {
 
   private int shift() {
     return register & 7;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(register);
+    out.putInt(shadow);
+    out.putInt(timer);
+    out.putBoolean(enabled);
+    out.putBoolean(decreaseCalculated);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    register = in.getInt();
+    shadow = in.getInt();
+    timer = in.getInt();
+    enabled = in.getBoolean();
+    decreaseCalculated = in.getBoolean();
   }
 }

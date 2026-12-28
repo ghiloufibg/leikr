@@ -7,10 +7,12 @@ import io.github.ghiloufibg.leikr.bus.MemoryBus;
 import io.github.ghiloufibg.leikr.cartridge.Cartridge;
 import io.github.ghiloufibg.leikr.core.Button;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 import io.github.ghiloufibg.leikr.cpu.Cpu;
 import io.github.ghiloufibg.leikr.cpu.Registers;
 import io.github.ghiloufibg.leikr.ppu.Ppu;
+import java.util.List;
 import java.util.function.IntConsumer;
 
 /**
@@ -31,6 +33,8 @@ public final class GameBoy {
   private final MemoryBus memory;
   private final SystemBus bus;
   private final Cpu cpu;
+  private final long romChecksum;
+  private final List<Stateful> components;
 
   public GameBoy(final Cartridge cartridge, final int sampleRate) {
     apu = new Apu(sampleRate);
@@ -47,6 +51,9 @@ public final class GameBoy {
     dma.connect(memory);
     bus = new SystemBus(memory, cartridge, ppu, apu, timer, dma, joypad);
     cpu = new Cpu(bus, interrupts);
+    romChecksum = cartridge.header().romChecksum();
+    components =
+        List.of(interrupts, cpu, memory, ppu, apu, timer, serial, joypad, dma, bus, cartridge);
     skipBoot(cartridge.header().checksum());
   }
 
@@ -105,6 +112,19 @@ public final class GameBoy {
 
   public SampleBuffer samples() {
     return apu.samples();
+  }
+
+  /** Captures the complete machine, including cartridge memory but not the ROM. */
+  public byte[] saveState() {
+    return SaveState.save(romChecksum, components);
+  }
+
+  /**
+   * Returns to a captured state of the same game. If the state is not usable, this throws and the
+   * machine keeps running from where it was.
+   */
+  public void loadState(final byte[] state) {
+    SaveState.load(state, romChecksum, components);
   }
 
   /** Reads memory as the CPU would, without spending time. */

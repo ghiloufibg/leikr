@@ -1,7 +1,11 @@
 package io.github.ghiloufibg.leikr.cpu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
+
 /** The CPU registers. Every setter keeps its register within its hardware width. */
-public final class Registers {
+public final class Registers implements Stateful {
 
   static final int ZERO = 0x80;
   static final int SUBTRACT = 0x40;
@@ -152,5 +156,33 @@ public final class Registers {
             | (subtract ? SUBTRACT : 0)
             | (halfCarry ? HALF_CARRY : 0)
             | (carry ? CARRY : 0);
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(a);
+    out.putInt(f);
+    out.putInt(b);
+    out.putInt(c);
+    out.putInt(d);
+    out.putInt(e);
+    out.putInt(h);
+    out.putInt(l);
+    out.putInt(sp);
+    out.putInt(pc);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    a = in.getInt();
+    f = in.getInt();
+    b = in.getInt();
+    c = in.getInt();
+    d = in.getInt();
+    e = in.getInt();
+    h = in.getInt();
+    l = in.getInt();
+    sp = in.getInt();
+    pc = in.getInt();
   }
 }

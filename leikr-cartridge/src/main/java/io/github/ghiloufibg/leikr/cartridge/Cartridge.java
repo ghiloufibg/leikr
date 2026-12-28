@@ -2,9 +2,11 @@ package io.github.ghiloufibg.leikr.cartridge;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
 import io.github.ghiloufibg.leikr.core.LeikrCartridgeException;
+import io.github.ghiloufibg.leikr.core.Stateful;
 
 /** The cartridge hardware behind 0x0000-0x7FFF (ROM) and 0xA000-0xBFFF (external RAM). */
-public sealed interface Cartridge extends AddressSpace permits RomOnly, Mbc1, Mbc2, Mbc3, Mbc5 {
+public sealed interface Cartridge extends AddressSpace, Stateful
+    permits RomOnly, Mbc1, Mbc2, Mbc3, Mbc5 {
 
   static Cartridge load(final byte[] rom) {
     final CartridgeHeader header = CartridgeHeader.parse(rom);

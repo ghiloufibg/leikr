@@ -1,5 +1,7 @@
 package io.github.ghiloufibg.leikr.cartridge;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
 import java.util.Optional;
 
 /** MBC3: up to 4 MiB of ROM, 64 KiB of RAM and an optional real-time clock. */
@@ -101,5 +103,29 @@ final class Mbc3 implements Cartridge {
 
   private boolean isClockSelected() {
     return clock != null && selection >= FIRST_CLOCK_REGISTER && selection <= LAST_CLOCK_REGISTER;
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    ram.saveState(out);
+    if (clock != null) {
+      clock.saveState(out);
+    }
+    out.putBoolean(ramEnabled);
+    out.putInt(romBank);
+    out.putInt(selection);
+    out.putInt(lastLatchWrite);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    ram.loadState(in);
+    if (clock != null) {
+      clock.loadState(in);
+    }
+    ramEnabled = in.getBoolean();
+    romBank = in.getInt();
+    selection = in.getInt();
+    lastLatchWrite = in.getInt();
   }
 }

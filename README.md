@@ -13,13 +13,14 @@ mvn package
 java -jar leikr-frontend/target/leikr.jar game.gb
 ```
 
-Run it with `--help` for the options. Progress is saved to `game.sav` next to the ROM.
+Run it with `--help` for the options. Battery saves go to `game.sav` and save states to `game.state1` to `game.state9`, next to the ROM. Loading a state also brings back its battery memory, which then replaces the one in `game.sav`.
 
 | Key | Button |
 |---|---|
 | Arrows | Direction pad |
 | X / Z | A / B |
 | Enter / Backspace | Start / Select |
+| Shift+F1 to F9 / F1 to F9 | Save / load a state in slot 1 to 9 |
 | Ctrl+O, Ctrl+R, Ctrl+D | Open, reset, debugger |
 
 ## Development

@@ -1,5 +1,8 @@
 package io.github.ghiloufibg.leikr.apu;
 
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+
 /** A square wave with four duty cycles; the first of the two also has a frequency sweep. */
 final class SquareChannel extends Channel {
 
@@ -110,5 +113,31 @@ final class SquareChannel extends Channel {
   @Override
   boolean isDacEnabled() {
     return envelope.isDacEnabled();
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    super.saveState(out);
+    envelope.saveState(out);
+    if (sweep != null) {
+      sweep.saveState(out);
+    }
+    out.putInt(duty);
+    out.putInt(frequency);
+    out.putInt(timer);
+    out.putInt(step);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    super.loadState(in);
+    envelope.loadState(in);
+    if (sweep != null) {
+      sweep.loadState(in);
+    }
+    duty = in.getInt();
+    frequency = in.getInt();
+    timer = in.getInt();
+    step = in.getInt();
   }
 }

@@ -3,9 +3,12 @@ package io.github.ghiloufibg.leikr.system;
 import io.github.ghiloufibg.leikr.core.AddressSpace;
 import io.github.ghiloufibg.leikr.core.Button;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 
 /** Eight buttons read as two groups of four; a pressed button reads as 0. */
-final class Joypad implements AddressSpace {
+final class Joypad implements AddressSpace, Stateful {
 
   static final int REGISTER = 0xFF00;
 
@@ -60,5 +63,16 @@ final class Joypad implements AddressSpace {
     final int before = lines();
     selection = value & SELECTION;
     requestInterruptIfFalling(before);
+  }
+
+  /** Held buttons are left out: they belong to the player, not to the machine. */
+  @Override
+  public void saveState(final StateWriter out) {
+    out.putInt(selection);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    selection = in.getInt();
   }
 }

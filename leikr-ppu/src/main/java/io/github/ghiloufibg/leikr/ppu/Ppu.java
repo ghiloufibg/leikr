@@ -2,6 +2,9 @@ package io.github.ghiloufibg.leikr.ppu;
 
 import io.github.ghiloufibg.leikr.core.AddressSpace;
 import io.github.ghiloufibg.leikr.core.Interrupts;
+import io.github.ghiloufibg.leikr.core.StateReader;
+import io.github.ghiloufibg.leikr.core.StateWriter;
+import io.github.ghiloufibg.leikr.core.Stateful;
 import io.github.ghiloufibg.leikr.core.Timing;
 import java.util.Arrays;
 
@@ -11,7 +14,7 @@ import java.util.Arrays;
  * <p>Outside mode 3 nothing changes between a handful of fixed dots, so time jumps from one event
  * to the next. Within mode 3 the pixel pipeline runs every dot.
  */
-public final class Ppu implements AddressSpace {
+public final class Ppu implements AddressSpace, Stateful {
 
   public static final int WIDTH = 160;
   public static final int HEIGHT = 144;
@@ -397,5 +400,55 @@ public final class Ppu implements AddressSpace {
 
   public byte[] objectMemoryCopy() {
     return objectMemory.clone();
+  }
+
+  @Override
+  public void saveState(final StateWriter out) {
+    registers.saveState(out);
+    out.putBytes(videoRam);
+    out.putBytes(objectMemory);
+    pipeline.saveState(out);
+    out.putBytes(visibleFrame);
+    out.putBytes(drawnFrame);
+    out.putLong(completedFrames);
+    out.putInt(line);
+    out.putInt(dot);
+    out.putInt(nextEvent);
+    out.putBoolean(drawing);
+    out.putInt(mode);
+    out.putInt(interruptMode);
+    out.putInt(comparedLine);
+    out.putBoolean(linesEqual);
+    out.putInt(enabledSources);
+    out.putBoolean(interruptLine);
+    out.putBoolean(videoRamReadable);
+    out.putBoolean(videoRamWritable);
+    out.putBoolean(objectMemoryReadable);
+    out.putBoolean(objectMemoryWritable);
+  }
+
+  @Override
+  public void loadState(final StateReader in) {
+    registers.loadState(in);
+    in.getBytes(videoRam);
+    in.getBytes(objectMemory);
+    pipeline.loadState(in);
+    in.getBytes(visibleFrame);
+    in.getBytes(drawnFrame);
+    completedFrames = in.getLong();
+    line = in.getInt();
+    dot = in.getInt();
+    nextEvent = in.getInt();
+    drawing = in.getBoolean();
+    mode = in.getInt();
+    interruptMode = in.getInt();
+    comparedLine = in.getInt();
+    linesEqual = in.getBoolean();
+    enabledSources = in.getInt();
+    interruptLine = in.getBoolean();
+    videoRamReadable = in.getBoolean();
+    videoRamWritable = in.getBoolean();
+    objectMemoryReadable = in.getBoolean();
+    objectMemoryWritable = in.getBoolean();
   }
 }
